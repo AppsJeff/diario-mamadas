@@ -319,7 +319,7 @@ textarea{resize:vertical;min-height:56px}
       <div class="sono-btns" style="margin-top:8px"><button type="button" class="btn tummy" id="tm-aj-ok">Salvar horário</button><button type="button" class="btn ghost" id="tm-aj-no">Voltar</button></div></div>
   </section>
 
-  <section class="actions" id="sono-acts" hidden>
+  <section class="actions" id="sono-acts">
     <button class="act nap" type="button" id="sono-soneca">Soneca<small>Toque quando ele dormir</small></button>
     <button class="act night" type="button" id="sono-noite">Hora de dormir<small>Início do sono da noite</small></button>
   </section>
@@ -399,7 +399,7 @@ textarea{resize:vertical;min-height:56px}
   <section class="card" id="day-card">
     <div class="day-head"><h2 id="d-title">Hoje</h2><span class="muted num" style="font-size:.82rem" id="d-sum"></span></div>
     <div class="entries" id="entries"></div>
-    <div class="row-btns"><button class="mini" type="button" id="add-past">+ Mamada neste dia</button><button class="mini" type="button" id="add-tummy-past">+ Tummy neste dia</button><button class="mini" type="button" id="add-sono-past" hidden>+ Sono neste dia</button></div>
+    <div class="row-btns"><button class="mini" type="button" id="add-past">+ Mamada neste dia</button><button class="mini" type="button" id="add-tummy-past">+ Tummy neste dia</button><button class="mini" type="button" id="add-sono-past">+ Sono neste dia</button></div>
   </section>
 
   </div>
@@ -423,7 +423,7 @@ textarea{resize:vertical;min-height:56px}
         <label class="chk"><input type="checkbox" id="r-inc-tummy" checked> Tummy Time</label>
         <label class="chk" style="padding-left:26px;font-weight:600" id="r-lista-tummy-row"><input type="checkbox" id="r-lista-tummy" checked> com a lista de cada sessão</label>
         <span id="r-sono-opts" hidden>
-        <label class="chk"><input type="checkbox" id="r-inc-sono"> Sono (noites, despertares e sonecas)</label>
+        <label class="chk"><input type="checkbox" id="r-inc-sono" checked> Sono (noites, despertares e sonecas)</label>
         <label class="chk" style="padding-left:26px;font-weight:600" id="r-lista-sono-row"><input type="checkbox" id="r-lista-sono" checked> com a lista de cada noite e soneca</label>
         </span>
       </div>
@@ -758,7 +758,7 @@ function renderPeriod(){
     // faixa do sono (inclui a noite que começou na véspera e o sono em andamento)
     { const yb = 74, hb = 12, cl = (a,b) => [Math.max(a,p.s), Math.min(b,p.e,now)];
       g += `<rect x="${L}" y="${yb}" width="${W-L-R}" height="${hb}" rx="3" fill="var(--surface-2)" stroke="var(--line)"/>`;
-      if (!SONO_ATIVO) for (const f of tummyTodos(true)){ const [a,b] = cl(f.at, f.fim ?? now); if (b>a) g += `<rect x="${x(a)}" y="${yb}" width="${Math.max(2.5,x(b)-x(a))}" height="${hb}" rx="2" fill="${f.status==="recusou" ? "var(--late)" : f.status==="pouco" ? "var(--warn)" : "var(--tummy)"}"/>`; }
+      for (const f of tummyTodos(true)){ const [a,b] = cl(f.at, f.fim ?? now); if (b>a) g += `<rect x="${x(a)}" y="${yb}" width="${Math.max(2.5,x(b)-x(a))}" height="${hb}" rx="2" fill="${f.status==="recusou" ? "var(--late)" : f.status==="pouco" ? "var(--warn)" : "var(--tummy)"}"/>`; }
       if (SONO_ATIVO) for (const f of sonoTodos(true)){
         const sg = sonoSegs(f), cor = f.tipo==="soneca" ? "var(--sleep-mid)" : "var(--sleep)";
         for (const [a0,b0] of sg.dorme){ const [a,b] = cl(a0,b0); if (b>a) g += `<rect x="${x(a)}" y="${yb}" width="${Math.max(1.5,x(b)-x(a))}" height="${hb}" fill="${cor}"/>`; }
@@ -772,7 +772,7 @@ function renderPeriod(){
         g += `<rect x="${xx-4.5}" y="${y0+9}" width="9" height="9" rx="2.5" fill="${c}"/>`; }
     }
     viz.innerHTML = `<div class="chart-wrap" style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto;min-width:300px" role="img" aria-label="Mamadas ao longo do dia">${g}</svg></div>`;
-    $("viz-hint").textContent = SONO_ATIVO ? "Círculo azul: mamadeira (número = ml). Quadrado rosa: peito. Faixa roxa: sono da noite; roxo claro: soneca; laranja: acordado durante a noite."
+    $("viz-hint").textContent = SONO_ATIVO ? "Círculo azul: mamadeira (número = ml). Quadrado rosa: peito. Faixa de baixo: roxo = sono da noite, roxo claro = soneca, laranja = acordado à noite, verde = Tummy Time (vermelho se não quis)."
       : "Círculo azul: mamadeira (número = ml). Quadrado rosa: peito. Faixa de baixo: Tummy Time (verde: fez bem; laranja: fez pouco; vermelho: não quis).";
   } else if (S.view==="semana"){
     let max = 1; for (let i=0;i<7;i++){ const tt = tally(byDay.get(addDays(p.s,i))||[]); max = Math.max(max, tt.p+tt.m); }
@@ -874,9 +874,8 @@ $("entries").addEventListener("click", async e=>{
 function fail(){ $("foot").textContent = "Não foi possível salvar agora. Confira a conexão e tente de novo."; $("foot").style.color = "var(--late)"; }
 
 /* ---------- sono ---------- */
-// O registro de sono está DESLIGADO (pedido do Jefferson em dez/2026). Toda a lógica continua aqui:
-// para religar, troque para true. Os registros antigos continuam no banco.
-const SONO_ATIVO = false;
+// Registro de sono ligado. Para esconder de novo as telas de sono, troque para false (os registros continuam no banco).
+const SONO_ATIVO = true;
 // Registros de sono ficam na mesma coleção das mamadas: {tipo:"soneca"|"noite", at:início, fim, despertares:[{at, motivo, volta}]}
 const MOT = {fome:"Fome", agitacao:"Agitação", desconforto:"Desconforto"};
 const isFeed = f => f.tipo==="mamadeira" || f.tipo==="peito";
@@ -1567,7 +1566,7 @@ async function makePDF(R){
   const ROSE2 = [217,139,168], ROSE3 = [239,201,215];
   let y = M;
   doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(...INK);
-  doc.text("Relatório de "+repTitulo(R).toLowerCase()+(R.nome ? " - "+R.nome : ""), M, y+6); y += 26;
+  doc.text("Relatório de "+repTitulo(R).charAt(0).toLowerCase()+repTitulo(R).slice(1)+(R.nome ? " - "+R.nome : ""), M, y+6); y += 26;
   doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(...MUT);
   doc.text("Nascimento: "+dBR(nasc())+" às "+hm(nasc())+"   ·   Período: "+dBR(R.s)+" a "+dBR(R.e-1)+" ("+vidaCurto(vida(R.s))+" a "+vidaCurto(vida(R.e-1))+" de vida)", M, y); y += 12;
   doc.text("Gerado em "+dBR(Date.now())+" às "+hm(Date.now())+"   ·   Dias de vida contados por data: dia do nascimento = 0", M, y); y += 12;
