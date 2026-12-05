@@ -302,7 +302,7 @@ textarea{resize:vertical;min-height:56px}
     </div>
   </section>
 
-  <section class="actions">
+  <section class="actions" id="feed-acts">
     <button class="act breast" type="button" id="add-breast">+ Peito<small>Horário, como foi e arroto</small></button>
     <button class="act bottle" type="button" id="add-bottle">+ Mamadeira<small>Horário, ml e arroto</small></button>
   </section>
@@ -1316,7 +1316,13 @@ $("f-ml-sel").addEventListener("change", ()=>{
   if (outro) setTimeout(()=>$("f-ml").focus(), 30);
 });
 function setTipo(t){ form.tipo = t; setSeg($("f-tipo"), t); $("f-bottle").hidden = t!=="mamadeira"; $("f-breast").hidden = t!=="peito"; $("f-save").className = "btn "+(t==="peito"?"rose":"primary"); }
+// Peito desligado (dez/2026: o Ethan agora só toma mamadeira). Os registros antigos de peito continuam
+// no histórico e nos relatórios, e ainda podem ser editados. Para religar o botão, troque para true.
+const PEITO_ATIVO = false;
+if (!PEITO_ATIVO){ $("add-breast").hidden = true; $("feed-acts").style.gridTemplateColumns = "1fr"; }
 function openForm(tipo, f, at){
+  if (!PEITO_ATIVO && !(f && f.tipo==="peito")) tipo = "mamadeira";
+  $("f-tipo").hidden = !PEITO_ATIVO && !(f && f.tipo==="peito");
   form.editId = f ? f.id : null; form.int = f && f.int ? f.int : null;
   $("form-title").textContent = f ? "Editar registro" : "Nova mamada";
   $("f-at").value = toInput(f ? f.at : (at ?? Date.now()));
