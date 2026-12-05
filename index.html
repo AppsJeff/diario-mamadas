@@ -18,7 +18,7 @@
 /* Layout: coluna única de app — próxima mamadeira, registro rápido, período (semana/mês/ano) com calendário, detalhe do dia. */
 :root{
   --bg:#EFF2F8; --surface:#FFFFFF; --surface-2:#F5F7FB; --ink:#1B2232; --muted:#5D6780; --line:#DAE0EC;
-  --bottle:#2F67C9; --bottle-soft:#E3ECFB; --breast:#B64A73; --breast-soft:#F8E5EC; --breast-mid:#D98BA8; --breast-low:#EFC9D7; --sleep:#5552C9; --sleep-soft:#E8E7FA; --sleep-mid:#9C9AE8;
+  --bottle:#2F67C9; --bottle-soft:#E3ECFB; --breast:#B64A73; --breast-soft:#F8E5EC; --breast-mid:#D98BA8; --breast-low:#EFC9D7; --sleep:#5552C9; --sleep-soft:#E8E7FA; --sleep-mid:#9C9AE8; --tummy:#1B7F63; --tummy-soft:#DCF1E9;
   --ok:#23805A; --ok-soft:#E0F2E9; --warn:#B85D12; --warn-soft:#FBEBDC; --late:#B33A3A; --late-soft:#F9E1E1;
   --shadow:0 1px 2px rgba(27,34,50,.06),0 6px 20px rgba(27,34,50,.06);
   --f-display:"Bricolage Grotesque",ui-rounded,"Segoe UI",system-ui,sans-serif;
@@ -26,12 +26,12 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0F121A; --surface:#181D29; --surface-2:#1F2533; --ink:#E5E8F1; --muted:#97A0B6; --line:#2A3142;
-  --bottle:#86A9EE; --bottle-soft:#1F2C47; --breast:#E98DAF; --breast-soft:#3A2230; --breast-mid:#B06A88; --breast-low:#6E4153; --sleep:#A9A7F5; --sleep-soft:#25244A; --sleep-mid:#6D6BC4;
+  --bottle:#86A9EE; --bottle-soft:#1F2C47; --breast:#E98DAF; --breast-soft:#3A2230; --breast-mid:#B06A88; --breast-low:#6E4153; --sleep:#A9A7F5; --sleep-soft:#25244A; --sleep-mid:#6D6BC4; --tummy:#62D1AA; --tummy-soft:#15372D;
   --ok:#6CC99B; --ok-soft:#183427; --warn:#F1A35E; --warn-soft:#3A2A1A; --late:#F08A8A; --late-soft:#3B1E22;
   --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F121A; --surface:#181D29; --surface-2:#1F2533; --ink:#E5E8F1; --muted:#97A0B6; --line:#2A3142;
-  --bottle:#86A9EE; --bottle-soft:#1F2C47; --breast:#E98DAF; --breast-soft:#3A2230; --breast-mid:#B06A88; --breast-low:#6E4153; --sleep:#A9A7F5; --sleep-soft:#25244A; --sleep-mid:#6D6BC4;
+  --bottle:#86A9EE; --bottle-soft:#1F2C47; --breast:#E98DAF; --breast-soft:#3A2230; --breast-mid:#B06A88; --breast-low:#6E4153; --sleep:#A9A7F5; --sleep-soft:#25244A; --sleep-mid:#6D6BC4; --tummy:#62D1AA; --tummy-soft:#15372D;
   --ok:#6CC99B; --ok-soft:#183427; --warn:#F1A35E; --warn-soft:#3A2A1A; --late:#F08A8A; --late-soft:#3B1E22;
   --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
 
@@ -169,6 +169,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .btn.sleep{background:var(--sleep);color:var(--surface)} .btn.warn{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn)}
 .act.nap{background:var(--sleep-soft);color:var(--sleep);border:1.5px solid var(--sleep)}
 .act.night{background:var(--sleep);color:var(--surface)}
+.act.tummy{background:var(--tummy);color:var(--surface);width:100%;flex-direction:row;justify-content:space-between;align-items:center}
+.act.tummy small{font-size:.8rem}
+.btn.tummy{background:var(--tummy);color:var(--surface)}
+.tummy-card{background:var(--surface);border:2px solid var(--tummy);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.tummy-card .clock{font-family:var(--f-display);font-size:2.8rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--tummy)}
+.chip.t{background:var(--tummy-soft);color:var(--tummy)}
+.stat b.tm,b.tm{color:var(--tummy)}
+.ttag{font-size:.75rem;font-weight:800;margin-left:2px}
+.ttag.ok{color:var(--ok)} .ttag.pouco{color:var(--warn)} .ttag.recusou{color:var(--late)}
 .sono-card{background:var(--surface);border:2px solid var(--sleep);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
 .sono-card.awake{border-color:var(--warn)}
 .sono-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
@@ -289,6 +298,7 @@ textarea{resize:vertical;min-height:56px}
       <span><b class="p" id="t-p">0</b>peito</span>
       <span><b class="m" id="t-m">0</b>mamadeiras</span>
       <span><b class="m" id="t-ml">0</b>ml de fórmula</span>
+      <span><b class="tm" id="t-tm">0</b>min de tummy</span>
     </div>
   </section>
 
@@ -297,7 +307,19 @@ textarea{resize:vertical;min-height:56px}
     <button class="act bottle" type="button" id="add-bottle">+ Mamadeira<small>Horário, ml e arroto</small></button>
   </section>
 
-  <section class="actions" id="sono-acts">
+  <button class="act tummy" type="button" id="tummy-go"><span>Tummy Time<br><small id="tummy-hoje">Toque para começar</small></span><span aria-hidden="true" style="font-size:1.4rem">▶</span></button>
+  <section class="tummy-card" id="tummy-card" hidden aria-live="polite">
+    <div class="sono-top"><div><div class="label" style="color:var(--tummy)">Tummy Time · em andamento</div><div class="clock" id="tm-clock">00:00</div></div>
+      <span class="sono-sub" id="tm-sub"></span></div>
+    <div class="sono-btns"><button type="button" class="btn tummy" id="tm-stop" style="flex:1;padding:14px">Parou</button></div>
+    <div class="sono-btns" id="tm-acts"><button type="button" class="mini" id="tm-aj">Ajustar início</button><button type="button" class="mini del" id="tm-cancel">Cancelar</button></div>
+    <div id="tm-confirm" hidden><div class="sono-sub">Descartar esta sessão? Nada será salvo.</div>
+      <div class="sono-btns" style="margin-top:8px"><button type="button" class="btn danger" id="tm-cancel-ok">Descartar</button><button type="button" class="btn ghost" id="tm-cancel-no">Voltar</button></div></div>
+    <div id="tm-ajbox" hidden><label class="field"><span>Horário em que começou</span><input type="datetime-local" id="tm-ajin"></label>
+      <div class="sono-btns" style="margin-top:8px"><button type="button" class="btn tummy" id="tm-aj-ok">Salvar horário</button><button type="button" class="btn ghost" id="tm-aj-no">Voltar</button></div></div>
+  </section>
+
+  <section class="actions" id="sono-acts" hidden>
     <button class="act nap" type="button" id="sono-soneca">Soneca<small>Toque quando ele dormir</small></button>
     <button class="act night" type="button" id="sono-noite">Hora de dormir<small>Início do sono da noite</small></button>
   </section>
@@ -360,6 +382,10 @@ textarea{resize:vertical;min-height:56px}
       </div>
     </div>
 
+    <div class="interval" id="tummy-box" hidden>
+      <div class="int-head"><span class="label" style="color:var(--tummy)">Tummy Time</span><span class="muted" style="font-size:.8rem" id="tb-sub"></span></div>
+      <div class="stats" id="tb-stats"></div>
+    </div>
     <div class="interval" id="sono-box" hidden>
       <div class="int-head"><span class="label" style="color:var(--sleep)">Sono</span><span class="muted" style="font-size:.8rem" id="sb-sub"></span></div>
       <div class="stats" id="sb-stats"></div>
@@ -373,7 +399,7 @@ textarea{resize:vertical;min-height:56px}
   <section class="card" id="day-card">
     <div class="day-head"><h2 id="d-title">Hoje</h2><span class="muted num" style="font-size:.82rem" id="d-sum"></span></div>
     <div class="entries" id="entries"></div>
-    <div class="row-btns"><button class="mini" type="button" id="add-past">+ Mamada neste dia</button><button class="mini" type="button" id="add-sono-past">+ Sono neste dia</button></div>
+    <div class="row-btns"><button class="mini" type="button" id="add-past">+ Mamada neste dia</button><button class="mini" type="button" id="add-tummy-past">+ Tummy neste dia</button><button class="mini" type="button" id="add-sono-past" hidden>+ Sono neste dia</button></div>
   </section>
 
   </div>
@@ -394,8 +420,12 @@ textarea{resize:vertical;min-height:56px}
         <label class="chk"><input type="checkbox" id="r-inc-rot" checked> Rotina do dia (modelo da pediatra)</label>
         <label class="chk"><input type="checkbox" id="r-inc-ali" checked> Alimentação (peito e mamadeira)</label>
         <label class="chk" style="padding-left:26px;font-weight:600" id="r-lista-row"><input type="checkbox" id="r-lista" checked> com a lista de todas as mamadas</label>
-        <label class="chk"><input type="checkbox" id="r-inc-sono" checked> Sono (noites, despertares e sonecas)</label>
+        <label class="chk"><input type="checkbox" id="r-inc-tummy" checked> Tummy Time</label>
+        <label class="chk" style="padding-left:26px;font-weight:600" id="r-lista-tummy-row"><input type="checkbox" id="r-lista-tummy" checked> com a lista de cada sessão</label>
+        <span id="r-sono-opts" hidden>
+        <label class="chk"><input type="checkbox" id="r-inc-sono"> Sono (noites, despertares e sonecas)</label>
         <label class="chk" style="padding-left:26px;font-weight:600" id="r-lista-sono-row"><input type="checkbox" id="r-lista-sono" checked> com a lista de cada noite e soneca</label>
+        </span>
       </div>
       <div class="err" id="r-err" hidden></div>
       <button class="btn primary" type="button" id="r-gerar">Gerar relatório</button>
@@ -415,6 +445,11 @@ textarea{resize:vertical;min-height:56px}
         </div>
         <div class="rep-kv" id="r-kv"></div>
         <div class="rep-table-wrap"><table class="rep-table" id="r-tab"></table></div>
+      </div>
+      <div id="r-tummy" style="display:flex;flex-direction:column;gap:12px">
+        <h3 style="color:var(--tummy)">Tummy Time</h3>
+        <div class="rep-kv" id="r-tkv"></div>
+        <div class="rep-table-wrap"><table class="rep-table" id="r-ttab"></table></div>
       </div>
       <div id="r-sono" style="display:flex;flex-direction:column;gap:12px">
         <h3 style="color:var(--sleep)">Sono</h3>
@@ -453,6 +488,23 @@ textarea{resize:vertical;min-height:56px}
     <label class="field"><span>Observação <span class="muted" style="font-weight:600">(opcional)</span></span><textarea id="f-nota" maxlength="200" placeholder="Ex.: sobrou um pouco, regurgitou"></textarea></label>
     <div class="err" id="f-err" hidden></div>
     <button class="btn primary" type="submit" id="f-save">Salvar</button>
+  </form>
+</div>
+
+<!-- Tummy Time: registrar ou editar -->
+<div class="sheet-bg" id="tf-bg" hidden>
+  <form class="sheet" id="tf" novalidate>
+    <div class="sheet-head"><h2 id="tf-title">Registrar Tummy Time</h2><button type="button" class="mini" id="tf-close">Fechar</button></div>
+    <div style="display:grid;grid-template-columns:1fr;gap:10px">
+      <label class="field"><span>Começou</span><input type="datetime-local" id="tf-ini"></label>
+      <label class="field"><span>Terminou</span><input type="datetime-local" id="tf-fim"></label>
+    </div>
+    <div class="field"><span>Como foi?</span>
+      <div class="seg" id="tf-status"><button type="button" data-v="ok">Fez bem</button><button type="button" data-v="pouco">Fez pouco</button><button type="button" data-v="recusou">Não quis</button></div>
+    </div>
+    <label class="field"><span>Observação <span class="muted" style="font-weight:600">(opcional)</span></span><textarea id="tf-nota" maxlength="200" placeholder="Ex.: estava irritado, chorou e paramos"></textarea></label>
+    <div class="err" id="tf-err" hidden></div>
+    <button class="btn tummy" type="submit" id="tf-save">Salvar</button>
   </form>
 </div>
 
@@ -645,6 +697,8 @@ function renderHero(){
   const t0 = sod(now), t = tally(S.recent.filter(f=>f.at>=t0));
   { const v = vida(now); $("t-vida").textContent = v >= 0 ? "Hoje · "+(S.cfg.nomeBebe||"bebê")+" "+vidaCurto(v) : "Hoje"; }
   $("t-p").textContent = t.p; $("t-m").textContent = t.m; $("t-ml").textContent = t.ml;
+  { const tr = tummyResumo(S.recent, t0, t0+DAY); $("t-tm").textContent = Math.round(tr.ms/MIN);
+    $("tummy-hoje").textContent = tr.n ? "Hoje: "+tr.n+(tr.n===1?" sessão":" sessões")+" · "+durMs(tr.ms)+" · toque para começar" : "Toque para começar"; }
 }
 
 /* ---------- período ---------- */
@@ -658,7 +712,7 @@ function renderPeriod(){
   $("p-label").textContent = periodLabel(p);
   $("next").disabled = p.e > now;
   const list = S.range.filter(f => isFeed(f) && f.at >= p.s && f.at < p.e), t = tally(list), tot = t.p + t.m;
-  renderSonoBox(p);
+  renderSonoBox(p); renderTummyBox(p);
 
   const wt = t.pw + t.m;
   $("sp-l").textContent = "Peito "+t.p+(wt?" · "+Math.round(t.pw/wt*100)+"%":"");
@@ -704,7 +758,8 @@ function renderPeriod(){
     // faixa do sono (inclui a noite que começou na véspera e o sono em andamento)
     { const yb = 74, hb = 12, cl = (a,b) => [Math.max(a,p.s), Math.min(b,p.e,now)];
       g += `<rect x="${L}" y="${yb}" width="${W-L-R}" height="${hb}" rx="3" fill="var(--surface-2)" stroke="var(--line)"/>`;
-      for (const f of sonoTodos(true)){
+      if (!SONO_ATIVO) for (const f of tummyTodos(true)){ const [a,b] = cl(f.at, f.fim ?? now); if (b>a) g += `<rect x="${x(a)}" y="${yb}" width="${Math.max(2.5,x(b)-x(a))}" height="${hb}" rx="2" fill="${f.status==="recusou" ? "var(--late)" : f.status==="pouco" ? "var(--warn)" : "var(--tummy)"}"/>`; }
+      if (SONO_ATIVO) for (const f of sonoTodos(true)){
         const sg = sonoSegs(f), cor = f.tipo==="soneca" ? "var(--sleep-mid)" : "var(--sleep)";
         for (const [a0,b0] of sg.dorme){ const [a,b] = cl(a0,b0); if (b>a) g += `<rect x="${x(a)}" y="${yb}" width="${Math.max(1.5,x(b)-x(a))}" height="${hb}" fill="${cor}"/>`; }
         for (const [a0,b0] of sg.acordado){ const [a,b] = cl(a0,b0); if (b>a) g += `<rect x="${x(a)}" y="${yb+3}" width="${Math.max(2,x(b)-x(a))}" height="${hb-6}" fill="var(--warn)"/>`; }
@@ -717,7 +772,8 @@ function renderPeriod(){
         g += `<rect x="${xx-4.5}" y="${y0+9}" width="9" height="9" rx="2.5" fill="${c}"/>`; }
     }
     viz.innerHTML = `<div class="chart-wrap" style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto;min-width:300px" role="img" aria-label="Mamadas ao longo do dia">${g}</svg></div>`;
-    $("viz-hint").textContent = "Círculo azul: mamadeira (número = ml). Quadrado rosa: peito. Faixa roxa: sono da noite; roxo claro: soneca; laranja: acordado durante a noite.";
+    $("viz-hint").textContent = SONO_ATIVO ? "Círculo azul: mamadeira (número = ml). Quadrado rosa: peito. Faixa roxa: sono da noite; roxo claro: soneca; laranja: acordado durante a noite."
+      : "Círculo azul: mamadeira (número = ml). Quadrado rosa: peito. Faixa de baixo: Tummy Time (verde: fez bem; laranja: fez pouco; vermelho: não quis).";
   } else if (S.view==="semana"){
     let max = 1; for (let i=0;i<7;i++){ const tt = tally(byDay.get(addDays(p.s,i))||[]); max = Math.max(max, tt.p+tt.m); }
     let h = `<div class="week">`;
@@ -761,13 +817,14 @@ function renderDay(){
   $("d-title").textContent = (k===today ? "Hoje" : k===addDays(today,-1) ? "Ontem" : WDL[d.getDay()]+", "+d.getDate()+" "+MO[d.getMonth()]) + (vida(k) >= 0 ? " · "+vidaTxt(vida(k)) : "");
   const p = period();
   const src = (k>=p.s && k<p.e) ? S.range : S.recent;
-  const items = src.filter(f => isFeed(f) ? sod(f.at)===k : (isSono(f) && f.fim!=null && sonoDia(f)===k)).sort((a,b)=>a.at-b.at);
-  const t = tally(items), sr = sonoResumo(items, k, addDays(k,1));
-  $("d-sum").textContent = t.p+" peito · "+t.m+" mamadeiras · "+t.ml+" ml"+(sr.noites+sr.sonecas ? " · sono "+durMs(sr.sonoNoite+sr.sonecaMs) : "");
+  const items = src.filter(f => isFeed(f) ? sod(f.at)===k : isTummy(f) ? (f.fim!=null && sod(f.at)===k) : (SONO_ATIVO && isSono(f) && f.fim!=null && sonoDia(f)===k)).sort((a,b)=>a.at-b.at);
+  const t = tally(items), sr = sonoResumo(items, k, addDays(k,1)), tr = tummyResumo(items, k, addDays(k,1));
+  $("d-sum").textContent = t.p+" peito · "+t.m+" mamadeiras · "+t.ml+" ml"+(tr.n ? " · tummy "+tr.n+"× ("+durMs(tr.ms)+")" : "")+(SONO_ATIVO && sr.noites+sr.sonecas ? " · sono "+durMs(sr.sonoNoite+sr.sonecaMs) : "");
   const gm = gaps(src.slice().sort((a,b)=>a.at-b.at));
   const box = $("entries");
   if (!items.length){ box.innerHTML = `<div class="empty">Nada registrado neste dia.</div>`; return; }
   box.innerHTML = items.slice().reverse().map(f=>{
+    if (isTummy(f)) return tummyEntryHTML(f);
     if (isSono(f)) return sonoEntryHTML(f);
     const isM = f.tipo==="mamadeira", g = gm.get(f.id);
     const gapTxt = g ? `<span class="gap ${g.cls}">${dur(g.gap)} depois da anterior · ${g.cls==="o"?"no horário":g.cls==="a"?"antes do intervalo":"passou do intervalo"}</span>` : "";
@@ -809,7 +866,7 @@ $("entries").addEventListener("click", async e=>{
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const id = b.closest(".entry")?.dataset.id, act = b.dataset.act;
   const all = S.range.concat(S.recent);
-  if (act==="edit"){ const f = all.find(x=>x.id===id); if (f) (isSono(f) ? openSonoForm(f) : openForm(f.tipo, f)); }
+  if (act==="edit"){ const f = all.find(x=>x.id===id); if (f) (isTummy(f) ? openTummyForm(f) : isSono(f) ? openSonoForm(f) : openForm(f.tipo, f)); }
   else if (act==="del"){ S.confirmId = id; renderDay(); }
   else if (act==="del-no"){ S.confirmId = null; renderDay(); }
   else if (act==="del-yes"){ S.confirmId = null; try{ await delFeed(id); }catch(x){ fail(); } renderDay(); }
@@ -817,6 +874,9 @@ $("entries").addEventListener("click", async e=>{
 function fail(){ $("foot").textContent = "Não foi possível salvar agora. Confira a conexão e tente de novo."; $("foot").style.color = "var(--late)"; }
 
 /* ---------- sono ---------- */
+// O registro de sono está DESLIGADO (pedido do Jefferson em dez/2026). Toda a lógica continua aqui:
+// para religar, troque para true. Os registros antigos continuam no banco.
+const SONO_ATIVO = false;
 // Registros de sono ficam na mesma coleção das mamadas: {tipo:"soneca"|"noite", at:início, fim, despertares:[{at, motivo, volta}]}
 const MOT = {fome:"Fome", agitacao:"Agitação", desconforto:"Desconforto"};
 const isFeed = f => f.tipo==="mamadeira" || f.tipo==="peito";
@@ -866,6 +926,7 @@ function motTxt(m){ return m.fome+" fome · "+m.agitacao+" agitação · "+m.des
 
 /* quadro do período */
 function renderSonoBox(p){
+  if (!SONO_ATIVO){ $("sono-box").hidden = true; return; }
   const r = sonoResumo(sonoTodos(false), p.s, p.e), box = $("sono-box");
   box.hidden = !(r.noites + r.sonecas);
   if (box.hidden) return;
@@ -944,6 +1005,7 @@ function sonoCardHTML(st){
     <span class="sono-sub">${sub}</span></div>${st.tipo==="noite"?`<div class="sono-sub" id="s-total"></div>`:""}${botoes}`;
 }
 function renderSono(){
+  if (!SONO_ATIVO){ $("sono-acts").hidden = true; $("sono-card").hidden = true; return; }
   const st = S.sono, box = $("sono-card");
   $("sono-acts").hidden = !!st; box.hidden = !st;
   if (!st){ sonoKey = ""; return; }
@@ -1071,6 +1133,110 @@ function salvaSonoAtivo(err){
   $("sf-bg").hidden = true;
   toast("Noite corrigida · "+ds.length+(ds.length===1?" despertar":" despertares")+(acordado?" + acordado agora":""), null);
 }
+
+/* ---------- Tummy Time ---------- */
+// Registros na mesma coleção: {tipo:"tummy", at:início, fim, status:"ok"|"pouco"|"recusou", nota}
+const TS = {ok:"Fez bem", pouco:"Fez pouco", recusou:"Não quis"};
+const isTummy = f => f.tipo==="tummy";
+function tummyResumo(list, s, e){
+  const r = {n:0, ms:0, maior:0, st:{ok:0, pouco:0, recusou:0}, dias:0, porDia:new Map()}, vistos = new Set();
+  for (const f of list){
+    if (!isTummy(f) || f.fim==null || vistos.has(f.id) || f.at < s || f.at >= e) continue; vistos.add(f.id);
+    const d = f.fim - f.at, k = sod(f.at), st = TS[f.status] ? f.status : "ok";
+    r.n++; r.ms += d; r.maior = Math.max(r.maior, d); r.st[st]++;
+    if (!r.porDia.has(k)) r.porDia.set(k, {n:0, ms:0, maior:0, st:{ok:0,pouco:0,recusou:0}, lista:[]});
+    const x = r.porDia.get(k); x.n++; x.ms += d; x.maior = Math.max(x.maior, d); x.st[st]++; x.lista.push(f);
+  }
+  r.dias = r.porDia.size; return r;
+}
+function tummyTodos(comAtivo){
+  const m = new Map(); for (const f of S.range.concat(S.recent)) if (isTummy(f) && f.fim!=null) m.set(f.id, f);
+  if (comAtivo && S.tummy) m.set(S.tummy.id, {id:S.tummy.id, tipo:"tummy", at:S.tummy.inicio, fim:null, status:"ok"});
+  return [...m.values()];
+}
+function renderTummyBox(p){
+  const r = tummyResumo(tummyTodos(false), p.s, p.e), box = $("tummy-box");
+  box.hidden = !r.n; if (!r.n) return;
+  const dia = S.view==="dia", st = (v,l)=>`<div class="stat"><b class="tm">${v}</b><span>${l}</span></div>`;
+  $("tb-sub").textContent = r.st.ok+" fez bem · "+r.st.pouco+" fez pouco · "+r.st.recusou+" não quis";
+  $("tb-stats").innerHTML = dia
+    ? st(r.n, r.n===1?"sessão":"sessões") + st(durMs(r.ms), "tempo total") + st(durMs(r.ms/r.n), "média por sessão")
+    : st(fmt(r.n/r.dias), "sessões por dia") + st(durMs(r.ms/r.dias), "tempo por dia") + st(durMs(r.ms/r.n), "média por sessão");
+}
+function tummyEntryHTML(f){
+  const st = TS[f.status] ? f.status : "ok";
+  const conf = S.confirmId===f.id ? `<div class="confirm"><span>Apagar este registro?</span><button type="button" class="btn danger" data-act="del-yes" style="padding:6px 12px">Apagar</button><button type="button" class="btn ghost" data-act="del-no" style="padding:6px 12px">Cancelar</button></div>` : "";
+  return `<div class="entry" data-id="${esc(f.id)}"><span class="t">${hm(f.at)}</span>
+    <div class="dd"><span><span class="chip t">Tummy</span><b class="num">${durMs(f.fim-f.at)}</b> <span class="ttag ${st}">${TS[st]}</span></span>
+      <span class="desp">das ${hm(f.at)} até ${hm(f.fim)}</span>${f.nota?`<span class="nt">${esc(f.nota)}</span>`:""}</div>
+    <div class="entry-btns"><button type="button" class="mini" data-act="edit">Editar</button><button type="button" class="mini del" data-act="del">Apagar</button></div>${conf}</div>`;
+}
+
+/* sessão em andamento (aparece nos dois celulares) */
+S.tummy = null; let tmUI = null;
+function putTummy(st){
+  S.tummy = st; tmUI = null; renderTummy();
+  if (db) db.doc("config/tummy").set(st || {ativo:false}).catch(fail);
+  if (S.view==="dia") renderPeriod();
+}
+function renderTummy(){
+  const st = S.tummy;
+  $("tummy-go").hidden = !!st; $("tummy-card").hidden = !st;
+  if (!st) return;
+  $("tm-acts").hidden = !!tmUI; $("tm-confirm").hidden = tmUI!=="cancel"; $("tm-ajbox").hidden = tmUI!=="aj";
+  const sec = Math.floor(Math.max(0, Date.now() - st.inicio)/1000);
+  $("tm-clock").textContent = (sec >= 3600 ? Math.floor(sec/3600)+":" : "") + pad(Math.floor(sec/60)%60)+":"+pad(sec%60);
+  const t0 = sod(Date.now()), tr = tummyResumo(S.recent, t0, t0+DAY);
+  $("tm-sub").textContent = "começou às "+hm(st.inicio)+(tr.n ? " · hoje já fez "+tr.n+"× ("+durMs(tr.ms)+")" : "");
+}
+$("tummy-go").addEventListener("click", ()=>{ if (!S.tummy) putTummy({ativo:true, id:newId(), inicio:Date.now()}); });
+$("tm-stop").addEventListener("click", ()=>{
+  const st = S.tummy; if (!st) return;
+  const rec = {tipo:"tummy", at:st.inicio, fim:Date.now(), status:"ok", nota:""};
+  putFeed(st.id, rec); putTummy(null);
+  toast("Tummy Time de "+durMs(rec.fim-rec.at)+" registrado", st.id);
+});
+$("tm-cancel").addEventListener("click", ()=>{ tmUI = "cancel"; renderTummy(); });
+$("tm-cancel-no").addEventListener("click", ()=>{ tmUI = null; renderTummy(); });
+$("tm-cancel-ok").addEventListener("click", ()=>putTummy(null));
+$("tm-aj").addEventListener("click", ()=>{ tmUI = "aj"; $("tm-ajin").value = toInput(S.tummy.inicio); renderTummy(); });
+$("tm-aj-no").addEventListener("click", ()=>{ tmUI = null; renderTummy(); });
+$("tm-aj-ok").addEventListener("click", ()=>{
+  const v = new Date($("tm-ajin").value).getTime();
+  if (!isFinite(v) || v > Date.now() || Date.now() - v > 3*60*MIN){ toast("Horário inválido: use um horário antes de agora e de no máximo 3 horas atrás.", null); return; }
+  putTummy(Object.assign({}, S.tummy, {inicio:v}));
+});
+setInterval(renderTummy, 1000);
+
+/* formulário: registrar depois ou editar */
+let tf = {editId:null, status:"ok"};
+function openTummyForm(f, dia){
+  tf.editId = f ? f.id : null; tf.status = f && TS[f.status] ? f.status : "ok";
+  $("tf-title").textContent = f ? "Editar Tummy Time" : "Registrar Tummy Time";
+  const now = Date.now(), k = dia ?? sod(now);
+  let ini, fim;
+  if (f){ ini = f.at; fim = f.fim; } else if (k === sod(now)){ fim = now; ini = now - 10*MIN; } else { ini = k + 10*60*MIN; fim = ini + 10*MIN; }
+  $("tf-ini").value = toInput(ini); $("tf-fim").value = toInput(fim);
+  setSeg($("tf-status"), tf.status); $("tf-nota").value = f && f.nota ? f.nota : "";
+  $("tf-err").hidden = true; $("tf-bg").hidden = false;
+}
+$("tf-status").addEventListener("click", e=>{ const b = e.target.closest("button"); if (b){ tf.status = b.dataset.v; setSeg($("tf-status"), tf.status); } });
+$("tf-close").addEventListener("click", ()=>{ $("tf-bg").hidden = true; });
+$("tf-bg").addEventListener("click", e=>{ if (e.target===$("tf-bg")) $("tf-bg").hidden = true; });
+$("add-tummy-past").addEventListener("click", ()=>openTummyForm(null, S.sel ?? sod(Date.now())));
+$("tf").addEventListener("submit", e=>{
+  e.preventDefault();
+  const err = m => { $("tf-err").textContent = m; $("tf-err").hidden = false; };
+  const ini = new Date($("tf-ini").value).getTime(), fim = new Date($("tf-fim").value).getTime();
+  if (!isFinite(ini) || !isFinite(fim)) return err("Preencha a hora em que começou e a hora em que terminou.");
+  if (fim <= ini) return err("A hora em que terminou precisa ser depois da hora em que começou.");
+  if (fim > Date.now() + 5*MIN) return err("A hora em que terminou está no futuro.");
+  if (fim - ini > 3*60*MIN) return err("A sessão passou de 3 horas. Confira os horários.");
+  const rec = {tipo:"tummy", at:ini, fim, status:tf.status, nota:$("tf-nota").value.trim()};
+  const id = tf.editId || newId(), novo = !tf.editId;
+  putFeed(id, rec); $("tf-bg").hidden = true;
+  toast((novo ? "Tummy Time registrado" : "Tummy Time atualizado")+" · "+durMs(fim-ini)+" · "+TS[tf.status], novo ? id : null);
+});
 
 /* ---------- cronômetro de arroto (sincronizado, sem som) ---------- */
 S.burp = null; let wake = null;
@@ -1208,7 +1374,7 @@ $("cfg").addEventListener("submit", async e=>{ e.preventDefault();
   const cfg = Object.assign({}, S.cfg, { intervalMin: parseInt($("c-int").value,10)||180, tolMin: parseInt($("c-tol").value,10)||20, arrotoMin: parseInt($("c-burp").value,10)||20,
     nomeBebe: $("c-nome").value.trim() || S.cfg.nomeBebe || "", nascimento: isFinite(nv) ? nv : nasc() });
   try{ await putCfg(cfg); $("cfg-bg").hidden = true; }catch(x){ fail(); } });
-document.addEventListener("keydown", e=>{ if (e.key==="Escape"){ closeForm(); $("sf-bg").hidden = true; $("cfg-bg").hidden = true; } });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape"){ closeForm(); $("sf-bg").hidden = true; $("tf-bg").hidden = true; $("cfg-bg").hidden = true; } });
 
 /* ---------- abas ---------- */
 function showTab(t){
@@ -1244,8 +1410,28 @@ async function firstFeed(){
     return sn.empty ? null : sn.docs[0].data().at;
   }catch(e){ return null; }
 }
-function repOpcoes(){ $("r-lista-row").hidden = !$("r-inc-ali").checked; $("r-lista-sono-row").hidden = !$("r-inc-sono").checked; }
-$("r-inc-ali").addEventListener("change", repOpcoes); $("r-inc-sono").addEventListener("change", repOpcoes);
+function repOpcoes(){ $("r-lista-row").hidden = !$("r-inc-ali").checked; $("r-lista-sono-row").hidden = !$("r-inc-sono").checked; $("r-lista-tummy-row").hidden = !$("r-inc-tummy").checked; }
+$("r-inc-ali").addEventListener("change", repOpcoes); $("r-inc-sono").addEventListener("change", repOpcoes); $("r-inc-tummy").addEventListener("change", repOpcoes);
+$("r-sono-opts").hidden = !SONO_ATIVO;
+function tummyKV(R){
+  const r = R.tummy;
+  return [
+    [r.n, "sessões no período"], [r.dias ? fmt(r.n/r.dias) : "–", "sessões por dia (média)"],
+    [durMs(r.ms), "tempo total"], [r.dias ? durMs(r.ms/r.dias) : "–", "tempo por dia (média)"],
+    [r.n ? durMs(r.ms/r.n) : "–", "duração média por sessão"], [r.maior ? durMs(r.maior) : "–", "maior sessão"],
+    [r.st.ok+" / "+r.st.pouco+" / "+r.st.recusou, "fez bem / fez pouco / não quis"], [r.dias, "dias com Tummy Time"]
+  ];
+}
+function tummyDiaLinhas(R){
+  const out = [];
+  for (let k=R.s; k<R.e; k=addDays(k,1)){
+    const d = R.tummy.porDia.get(k);
+    out.push({k, v: vida(k), n: d ? d.n : 0, total: d ? durMs(d.ms) : "–", media: d ? durMs(d.ms/d.n) : "–", maior: d ? durMs(d.maior) : "–",
+      st: d ? d.st.ok+"/"+d.st.pouco+"/"+d.st.recusou : "–",
+      horarios: d ? d.lista.slice().sort((a,b)=>a.at-b.at).map(f=>hm(f.at)+" ("+durMs(f.fim-f.at)+")").join(", ") : "–"});
+  }
+  return out;
+}
 // Rotina do dia no modelo da pediatra: acordou pela manhã, sonecas, início do sono noturno e horários das mamadas
 function rotinaDias(R){
   const out = [], noites = R.sonoAll.filter(f=>f.tipo==="noite"), sonecas = R.sonoAll.filter(f=>f.tipo==="soneca");
@@ -1255,7 +1441,9 @@ function rotinaDias(R){
     const hoje = noites.filter(f=>sonoDia(f)===k).sort((a,b)=>a.at-b.at)[0];
     const sn = sonecas.filter(f=>sod(f.at)===k).sort((a,b)=>a.at-b.at);
     const mm = R.list.filter(f=>sod(f.at)===k).sort((a,b)=>a.at-b.at);
+    const tt = (R.tummyAll||[]).filter(f=>sod(f.at)===k).sort((a,b)=>a.at-b.at);
     out.push({ k, v: vida(k),
+      tummy: tt.map(f=>({de: hm(f.at), ate: hm(f.fim), dur: durMs(f.fim-f.at), st: TS[f.status] || TS.ok})),
       acordou: ant ? hmD(ant.fim, k) : "—",
       sonecas: sn.map(f=>({de: hm(f.at), ate: hmD(f.fim, k), dur: durMs(f.fim-f.at)})),
       noite: hoje ? hmD(hoje.at, k) : "—",
@@ -1264,7 +1452,7 @@ function rotinaDias(R){
   return out;
 }
 function repTitulo(R){
-  const partes = [R.incRot && "rotina", R.incAli && "alimentação", R.incSono && "sono"].filter(Boolean);
+  const partes = [R.incRot && "rotina", R.incAli && "alimentação", R.incTummy && "Tummy Time", R.incSono && "sono"].filter(Boolean);
   const t = partes.length > 1 ? partes.slice(0,-1).join(", ")+" e "+partes[partes.length-1] : partes[0];
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
@@ -1322,8 +1510,8 @@ $("r-gerar").addEventListener("click", async ()=>{
   if (e0 < s) return err("A data final é antes da inicial.");
   if (e0 - s > 366*DAY) return err("Escolha um período de até 1 ano.");
   const e = addDays(e0, 1);
-  const incRot = $("r-inc-rot").checked, incAli = $("r-inc-ali").checked, incSono = $("r-inc-sono").checked;
-  if (!incRot && !incAli && !incSono) return err("Marque pelo menos uma opção: Rotina, Alimentação ou Sono.");
+  const incRot = $("r-inc-rot").checked, incAli = $("r-inc-ali").checked, incTummy = $("r-inc-tummy").checked, incSono = SONO_ATIVO && $("r-inc-sono").checked;
+  if (!incRot && !incAli && !incTummy && !incSono) return err("Marque pelo menos uma opção: Rotina, Alimentação ou Tummy Time.");
   const nome = $("r-nome").value.trim();
   if (nome !== (S.cfg.nomeBebe||"")) putCfg(Object.assign({}, S.cfg, {nomeBebe: nome}));
   $("r-gerar").disabled = true; $("r-gerar").textContent = "Gerando…";
@@ -1333,6 +1521,8 @@ $("r-gerar").addEventListener("click", async ()=>{
     REP.sonoAll = all.filter(f => isSono(f) && f.fim != null);
     REP.sono = sonoResumo(REP.sonoAll, s, e);
     REP.incRot = incRot; REP.incAli = incAli; REP.incSono = incSono; REP.listaSono = $("r-lista-sono").checked;
+    REP.tummyAll = all.filter(f => isTummy(f) && f.fim != null && f.at >= s);
+    REP.tummy = tummyResumo(REP.tummyAll, s, e); REP.incTummy = incTummy; REP.listaTummy = $("r-lista-tummy").checked;
     REP.nome = nome; REP.obs = $("r-obs").value.trim(); REP.lista = $("r-lista").checked;
     renderReport(REP);
   } catch(x){ err("Não foi possível buscar os registros. Confira a conexão e tente de novo."); }
@@ -1341,12 +1531,16 @@ $("r-gerar").addEventListener("click", async ()=>{
 function renderReport(R){
   $("r-out").hidden = false;
   $("r-per").textContent = dBR(R.s)+" a "+dBR(R.e-1)+" · "+vidaCurto(vida(R.s))+" a "+vidaCurto(vida(R.e-1))+" de vida";
-  $("r-rot").hidden = !R.incRot; $("r-ali").hidden = !R.incAli; $("r-sono").hidden = !R.incSono;
+  $("r-rot").hidden = !R.incRot; $("r-ali").hidden = !R.incAli; $("r-sono").hidden = !R.incSono; $("r-tummy").hidden = !R.incTummy;
+  $("r-tkv").innerHTML = tummyKV(R).map(([v,l])=>`<div><b class="tm">${esc(String(v))}</b><span>${esc(l)}</span></div>`).join("");
+  $("r-ttab").innerHTML = `<thead><tr><th>Vida</th><th>Data</th><th class="r">Sessões</th><th class="r">Tempo total</th><th class="r">Média</th><th class="r">Maior</th><th class="r">Bem/Pouco/Não</th><th>Horários</th></tr></thead><tbody>`+
+    tummyDiaLinhas(R).map(d=>`<tr><td><b>${vidaCurto(d.v)}</b></td><td>${WD[new Date(d.k).getDay()]} ${dBRs(d.k)}</td><td class="r">${d.n}</td><td class="r"><b>${d.total}</b></td><td class="r">${d.media}</td><td class="r">${d.maior}</td><td class="r">${d.st}</td><td style="white-space:normal;min-width:160px">${d.horarios}</td></tr>`).join("")+`</tbody>`;
   $("r-titulo").textContent = repTitulo(R) + (R.nome ? " de "+R.nome : "");
-  $("r-rtab").innerHTML = `<thead><tr><th>Data</th><th>Acordou pela manhã</th><th>Sonecas</th><th>Sono noturno iniciou</th><th>Mamadas</th></tr></thead><tbody>`+
-    rotinaDias(R).map(d=>`<tr><td><b>${WD[new Date(d.k).getDay()]} ${dBRs(d.k)}</b><br><span class="muted">${vidaCurto(d.v)}</span></td><td>${d.acordou}</td>
-      <td style="white-space:normal;min-width:125px">${d.sonecas.length ? d.sonecas.map((x,i)=>`${i+1}: ${x.de}–${x.ate}`).join("<br>") : "—"}</td><td>${d.noite}</td>
-      <td style="white-space:normal;min-width:180px">${d.mamadas.length ? d.mamadas.map(x=>`${x.h} ${esc(x.t)}`).join("<br>") : "—"}</td></tr>`).join("")+`</tbody>`;
+  $("r-rtab").innerHTML = `<thead><tr><th>Data</th>${SONO_ATIVO?"<th>Acordou pela manhã</th><th>Sonecas</th><th>Sono noturno iniciou</th>":""}<th>Mamadas</th><th>Tummy Time</th></tr></thead><tbody>`+
+    rotinaDias(R).map(d=>`<tr><td><b>${WD[new Date(d.k).getDay()]} ${dBRs(d.k)}</b><br><span class="muted">${vidaCurto(d.v)}</span></td>${SONO_ATIVO ? `<td>${d.acordou}</td>
+      <td style="white-space:normal;min-width:125px">${d.sonecas.length ? d.sonecas.map((x,i)=>`${i+1}: ${x.de}–${x.ate}`).join("<br>") : "—"}</td><td>${d.noite}</td>` : ""}
+      <td style="white-space:normal;min-width:180px">${d.mamadas.length ? d.mamadas.map(x=>`${x.h} ${esc(x.t)}`).join("<br>") : "—"}</td>
+      <td style="white-space:normal;min-width:150px">${d.tummy.length ? d.tummy.map((x,i)=>`${i+1}: ${x.de}–${x.ate} (${x.dur})`).join("<br>") : "—"}</td></tr>`).join("")+`</tbody>`;
   $("r-skv").innerHTML = sonoKV(R).map(([v,l])=>`<div><b style="color:var(--sleep)">${esc(String(v))}</b><span>${esc(l)}</span></div>`).join("");
   $("r-stab").innerHTML = `<thead><tr><th>Vida</th><th>Data</th><th class="r">Dormiu</th><th class="r">Acordou</th><th class="r">Sono noite</th><th class="r">Despert. (F/A/D)</th><th class="r">Maior trecho</th><th class="r">Sonecas</th><th class="r">Tempo soneca</th><th class="r">Total</th></tr></thead><tbody>`+
     sonoDiaLinhas(R).map(d=>`<tr><td><b>${vidaCurto(d.v)}</b></td><td>${WD[new Date(d.k).getDay()]} ${dBRs(d.k)}</td><td class="r">${d.dormiu}</td><td class="r">${d.acordou}</td><td class="r">${d.sono}</td><td class="r">${d.desp}</td><td class="r">${d.maior}</td><td class="r">${d.sonecas}</td><td class="r">${d.sonecaT}</td><td class="r"><b>${d.total}</b></td></tr>`).join("")+`</tbody>`;
@@ -1355,8 +1549,8 @@ function renderReport(R){
   $("r-kv").innerHTML = repKV(R).map(([v,l])=>`<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join("");
   $("r-tab").innerHTML = `<thead><tr><th>Vida</th><th>Data</th><th class="r">Peito</th><th class="r">S/M/P</th><th class="r">Mamad.</th><th class="r">Fórmula</th><th class="r">ml/mamad.</th><th class="r">Interv. mamad.</th></tr></thead><tbody>`+
     R.days.map(d=>`<tr><td><b>${vidaCurto(d.v)}</b></td><td>${WD[new Date(d.k).getDay()]} ${dBRs(d.k)}</td><td class="r">${d.p}</td><td class="r">${d.qs}/${d.qm}/${d.qp}</td><td class="r">${d.m}</td><td class="r">${d.ml} ml</td><td class="r">${d.m?Math.round(d.ml/d.m)+" ml":"–"}</td><td class="r">${d.gapAvg!=null?dur(d.gapAvg):"–"}</td></tr>`).join("")+`</tbody>`;
-  $("r-hint").textContent = (R.incAli && !R.list.length) || (R.incSono && !(R.sono.noites + R.sono.sonecas))
-    ? "Atenção: "+[R.incAli && !R.list.length ? "nenhuma mamada" : "", R.incSono && !(R.sono.noites + R.sono.sonecas) ? "nenhum sono" : ""].filter(Boolean).join(" e ")+" registrado neste período."
+  const faltam = [R.incAli && !R.list.length ? "nenhuma mamada" : "", R.incTummy && !R.tummy.n ? "nenhum Tummy Time" : "", R.incSono && !(R.sono.noites + R.sono.sonecas) ? "nenhum sono" : ""].filter(Boolean);
+  $("r-hint").textContent = faltam.length ? "Atenção: "+faltam.join(" e ")+" registrado neste período."
     : "No iPhone, \"Enviar PDF\" abre as opções para mandar por WhatsApp, e-mail ou salvar em Arquivos.";
   try{ const f = new File([new Blob(["x"])], "t.pdf", {type:"application/pdf"}); $("r-share").hidden = !(navigator.canShare && navigator.canShare({files:[f]})); }catch(e){ $("r-share").hidden = true; }
   $("r-out").scrollIntoView({behavior:"smooth", block:"start"});
@@ -1378,20 +1572,25 @@ async function makePDF(R){
   doc.text("Nascimento: "+dBR(nasc())+" às "+hm(nasc())+"   ·   Período: "+dBR(R.s)+" a "+dBR(R.e-1)+" ("+vidaCurto(vida(R.s))+" a "+vidaCurto(vida(R.e-1))+" de vida)", M, y); y += 12;
   doc.text("Gerado em "+dBR(Date.now())+" às "+hm(Date.now())+"   ·   Dias de vida contados por data: dia do nascimento = 0", M, y); y += 12;
   if (R.incAli){ doc.text("Intervalo combinado entre mamadeiras (o peito não entra nessa conta): "+dur(S.cfg.intervalMin)+" (tolerância de "+(S.cfg.tolMin||20)+" min)", M, y); y += 12; }
-  if (R.incSono || R.incRot){ doc.text("Sono: a noite conta na data em que começou. Despertares: F = fome, A = agitação, D = desconforto.", M, y); y += 12; }
+  if (R.incSono || (R.incRot && SONO_ATIVO)){ doc.text("Sono: a noite conta na data em que começou. Despertares: F = fome, A = agitação, D = desconforto.", M, y); y += 12; }
   y += 8;
   const bw = W - 2*M;
-  const SLEEP = [85,82,201], SLEEP2 = [156,154,232], ORANGE = [184,93,18];
+  const SLEEP = [85,82,201], SLEEP2 = [156,154,232], ORANGE = [184,93,18], GREEN = [27,127,99];
 
   // rotina do dia (modelo da pediatra): um bloco por data
   if (R.incRot){
     doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(...INK); doc.text("Rotina do dia", M, y+4); y += 14;
     for (const d of rotinaDias(R)){
-      const linhas = [["Acordou pela manhã", d.acordou]];
-      const ns = Math.max(4, d.sonecas.length);
-      for (let i=0;i<ns;i++){ const x = d.sonecas[i]; linhas.push(["Soneca "+(i+1), x ? "das "+x.de+" até "+x.ate+"   ("+x.dur+")" : "—"]); }
-      linhas.push(["Sono noturno iniciou", d.noite]);
+      const linhas = [];
+      if (SONO_ATIVO){
+        linhas.push(["Acordou pela manhã", d.acordou]);
+        const ns = Math.max(4, d.sonecas.length);
+        for (let i=0;i<ns;i++){ const x = d.sonecas[i]; linhas.push(["Soneca "+(i+1), x ? "das "+x.de+" até "+x.ate+"   ("+x.dur+")" : "—"]); }
+        linhas.push(["Sono noturno iniciou", d.noite]);
+      }
       linhas.push(["Horários das mamadas", d.mamadas.length ? d.mamadas.map(x=>x.h+" "+x.t).join("   ·   ") : "—"]);
+      if (!d.tummy.length) linhas.push(["Tummy Time", "—"]);
+      d.tummy.forEach((x,i)=>linhas.push(["Tummy Time "+(i+1), "das "+x.de+" até "+x.ate+"   ("+x.dur+")   ·   "+x.st]));
       const alt = 18 + linhas.length * 17 + (d.mamadas.length > 6 ? 14 : 0);
       if (y + alt > 800){ doc.addPage(); y = M; }
       doc.autoTable({ startY: y, margin:{left:M, right:M}, theme:"grid",
@@ -1403,7 +1602,7 @@ async function makePDF(R){
         didParseCell: h=>{ if (h.section==="body" && h.column.index===1 && h.cell.raw==="—") h.cell.styles.textColor = MUT; } });
       y = doc.lastAutoTable.finalY + 10;
     }
-    if (R.incAli || R.incSono){ doc.addPage(); y = M; }
+    if (R.incAli || R.incSono || R.incTummy){ doc.addPage(); y = M; }
   }
 
   if (R.incAli){
@@ -1454,8 +1653,26 @@ async function makePDF(R){
   y = doc.lastAutoTable.finalY + 18;
   } // fim alimentação
 
-  if (R.incSono){
+  // Tummy Time
+  if (R.incTummy){
     if (R.incAli){ doc.addPage(); y = M; }
+    doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(...GREEN); doc.text("Tummy Time", M, y+4); y += 16;
+    doc.autoTable({ startY: y, margin:{left:M, right:M}, theme:"plain",
+      body: tummyKV(R).reduce((rows, kv, i)=>{ if (i%2===0) rows.push([kv[1], String(kv[0])]); else rows[rows.length-1].push(kv[1], String(kv[0])); return rows; }, []),
+      styles:{font:"helvetica", fontSize:9.5, textColor:INK, cellPadding:{top:4,bottom:4,left:4,right:4}, lineColor:LINE, lineWidth:{bottom:.5}},
+      columnStyles:{0:{textColor:MUT}, 1:{fontStyle:"bold", halign:"right"}, 2:{textColor:MUT}, 3:{fontStyle:"bold", halign:"right"}} });
+    y = doc.lastAutoTable.finalY + 16;
+    doc.autoTable({ startY: y, margin:{left:M, right:M},
+      head:[["Dias de vida","Data","Sessões","Tempo total","Média","Maior","Bem / Pouco / Não quis","Horários (duração)"]],
+      body: tummyDiaLinhas(R).map(d=>[vidaCurto(d.v), WD[new Date(d.k).getDay()]+" "+dBRs(d.k), d.n, d.total, d.media, d.maior, d.st, d.horarios]),
+      styles:{font:"helvetica", fontSize:8, textColor:INK, lineColor:LINE, lineWidth:.5, overflow:"linebreak"},
+      headStyles:{fillColor:[220,241,233], textColor:GREEN, fontStyle:"bold"},
+      columnStyles:{0:{fontStyle:"bold"},2:{halign:"right"},3:{halign:"right",fontStyle:"bold"},4:{halign:"right"},5:{halign:"right"},6:{halign:"center"},7:{cellWidth:150}} });
+    y = doc.lastAutoTable.finalY + 18;
+  }
+
+  if (R.incSono){
+    if (R.incAli || R.incTummy){ doc.addPage(); y = M; }
     doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(...SLEEP); doc.text("Sono", M, y+4); y += 16;
     doc.autoTable({ startY: y, margin:{left:M, right:M}, theme:"plain",
       body: sonoKV(R).reduce((rows, kv, i)=>{ if (i%2===0) rows.push([kv[1], String(kv[0])]); else rows[rows.length-1].push(kv[1], String(kv[0])); return rows; }, []),
@@ -1528,6 +1745,18 @@ async function makePDF(R){
       didParseCell: h=>{ if (h.section==="body" && h.column.index===3){ h.cell.styles.textColor = h.cell.raw==="Peito" ? ROSE : BLUE; h.cell.styles.fontStyle = "bold"; } } });
   }
 
+  // lista do Tummy Time
+  if (R.incTummy && R.listaTummy && R.tummyAll.length){
+    doc.addPage();
+    doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(...GREEN); doc.text("Todas as sessões de Tummy Time do período", M, M+6);
+    doc.autoTable({ startY: M+18, margin:{left:M, right:M},
+      head:[["Vida","Data","Início","Fim","Duração","Como foi","Observação"]],
+      body: R.tummyAll.slice().sort((a,b)=>a.at-b.at).map(f=>[vidaCurto(vida(f.at)), dBRs(f.at), hm(f.at), hm(f.fim), durMs(f.fim-f.at), TS[f.status]||TS.ok, f.nota||""]),
+      styles:{font:"helvetica", fontSize:8.5, textColor:INK, lineColor:LINE, lineWidth:.5, overflow:"linebreak"},
+      headStyles:{fillColor:[220,241,233], textColor:GREEN, fontStyle:"bold"}, columnStyles:{6:{cellWidth:140}},
+      didParseCell: h=>{ if (h.section==="body" && h.column.index===5){ const t = h.cell.raw; h.cell.styles.fontStyle = "bold"; h.cell.styles.textColor = t===TS.recusou ? [179,58,58] : t===TS.pouco ? ORANGE : GREEN; } } });
+  }
+
   // lista do sono
   if (R.incSono && R.listaSono && R.sonoAll.length){
     const lst = R.sonoAll.filter(f => { const k = sonoDia(f); return k >= R.s && k < R.e; }).sort((a,b)=>a.at-b.at), rows = [];
@@ -1555,7 +1784,7 @@ async function makePDF(R){
   const pages = doc.getNumberOfPages();
   for (let i=1;i<=pages;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...MUT);
     doc.text("Diário do Bebê · registrado pelos pais", M, 820); doc.text("Página "+i+" de "+pages, W-M, 820, {align:"right"}); }
-  const nomeArq = "relatorio-"+[R.incRot && "rotina", R.incAli && "mamadas", R.incSono && "sono"].filter(Boolean).join("-")+(R.nome?"-"+R.nome.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""):"")+"-"+dIn(R.s)+"-a-"+dIn(R.e-1)+".pdf";
+  const nomeArq = "relatorio-"+[R.incRot && "rotina", R.incAli && "mamadas", R.incTummy && "tummy", R.incSono && "sono"].filter(Boolean).join("-")+(R.nome?"-"+R.nome.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""):"")+"-"+dIn(R.s)+"-a-"+dIn(R.e-1)+".pdf";
   return { doc, nomeArq };
 }
 async function pdfAction(share){
@@ -1594,6 +1823,7 @@ if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.apiKey || String(window.F
   }, noAccess);
   db.doc("config/geral").onSnapshot(s=>{ if (s.exists){ S.cfg = Object.assign({intervalMin:180, tolMin:20, arrotoMin:20, nomeBebe:"Ethan", nascimento:new Date(2026, 8, 23, 22, 39).getTime()}, s.data()); renderHero(); renderBurp(); renderPeriod(); renderDay(); } }, ()=>{});
   db.doc("config/arroto").onSnapshot(s=>{ S.burp = s.exists ? s.data() : null; renderBurp(); }, ()=>{});
+  db.doc("config/tummy").onSnapshot(s=>{ S.tummy = s.exists && s.data().ativo ? s.data() : null; tmUI = null; renderTummy(); if (S.view==="dia") renderPeriod(); }, ()=>{});
   db.doc("config/sono").onSnapshot(s=>{ S.sono = s.exists && s.data().ativo ? s.data() : null; S.sonoUI = null; renderSono(); if (S.view==="dia") renderPeriod(); }, ()=>{});
   loadPeriod();
 }
