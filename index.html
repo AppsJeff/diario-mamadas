@@ -543,6 +543,7 @@ textarea{resize:vertical;min-height:56px}
     </div>
     <label class="field"><span>Tempo de arroto</span>
       <select id="c-burp"><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="40">40 minutos</option><option value="50">50 minutos</option></select></label>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="mini" id="c-teste-som">Testar apito</button><span class="muted" style="font-size:.8rem">O arroto apita no fim com o app aberto. No iPhone, tire do modo silencioso.</span></div>
     <p class="muted" style="margin:0;font-size:.85rem">O novo intervalo vale para as próximas mamadeiras. As mamadas no peito não entram nessa conta. As já registradas continuam avaliadas pelo intervalo que valia na época.</p>
     <button class="btn primary" type="submit">Salvar ajuste</button>
   </form>
@@ -1237,7 +1238,31 @@ $("tf").addEventListener("submit", e=>{
   toast((novo ? "Tummy Time registrado" : "Tummy Time atualizado")+" · "+durMs(fim-ini)+" · "+TS[tf.status], novo ? id : null);
 });
 
-/* ---------- cronômetro de arroto (sincronizado, sem som) ---------- */
+/* ---------- cronômetro de arroto (sincronizado; apita no fim com o app aberto) ---------- */
+// Som: o navegador só deixa tocar depois de um toque na tela, então o primeiro toque em qualquer lugar do app libera o áudio.
+let audioCtx = null, burpAvisado = "";
+function liberaAudio(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const b = audioCtx.createBuffer(1, 1, 22050), src = audioCtx.createBufferSource(); src.buffer = b; src.connect(audioCtx.destination); src.start(0);
+  }catch(e){}
+}
+document.addEventListener("touchend", liberaAudio, {passive:true});
+document.addEventListener("click", liberaAudio);
+function apito(){
+  try{
+    if (!audioCtx) return; if (audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime + .05;
+    for (let r=0; r<3; r++) for (let i=0; i<3; i++){          // 3 séries de 3 bipes
+      const at = t0 + r*1.6 + i*.32, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = 1046; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.6, at+.02); g.gain.exponentialRampToValueAtTime(0.0001, at+.24);
+      o.start(at); o.stop(at+.26);
+    }
+  }catch(e){}
+  try{ navigator.vibrate && navigator.vibrate([400,200,400,200,400]); }catch(e){}
+}
 S.burp = null; let wake = null;
 const burpMin = () => +S.cfg.arrotoMin || 20;
 async function keepAwake(on){
@@ -1264,6 +1289,8 @@ function renderBurp(){
   $("burp-since").textContent = "começou às "+hm(b.inicio);
   $("burp-fill").style.width = Math.min(100, (now-b.inicio)/total*100).toFixed(1)+"%";
   if (done){
+    const chave = b.inicio+"-"+total;
+    if (burpAvisado !== chave){ burpAvisado = chave; if (now - end < 90*1000) apito(); }
     $("burp-label").textContent = "Arroto"; $("burp-clock").textContent = "Tempo concluído";
     $("burp-stop").textContent = "Fechar"; keepAwake(false);
   } else {
@@ -1273,6 +1300,7 @@ function renderBurp(){
   }
 }
 $("burp-go").addEventListener("click", ()=>startBurp());
+$("c-teste-som").addEventListener("click", ()=>{ liberaAudio(); setTimeout(apito, 60); });
 // escolher o tempo: vira o padrão das próximas vezes
 function escolheTempo(m){ if (m !== burpMin()) putCfg(Object.assign({}, S.cfg, {arrotoMin: m})); renderBurp(); }
 $("burp-tempos-idle").addEventListener("click", e=>{ const b = e.target.closest("button[data-min]"); if (b) escolheTempo(+b.dataset.min); });
